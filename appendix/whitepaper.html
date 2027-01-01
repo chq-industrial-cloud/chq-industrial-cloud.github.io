@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>平台架构白皮书与公开数据证据备查 · 辽阳产业数智协同平台</title>
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <style>
+    body { background: #f4f6f9; color: #1e293b; line-height: 1.75; }
+    .doc-wrap { max-width: 1080px; margin: 0 auto; padding: 34px 20px 60px; }
+    .doc-hero { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border-radius: 12px; padding: 32px 36px; margin-bottom: 24px; }
+    .doc-hero h1 { margin: 0 0 10px; font-size: 28px; }
+    .doc-hero p { margin: 0; opacity: .85; font-size: 14px; }
+    .sec { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px 28px; margin-bottom: 18px; }
+    .sec h2 { margin: 0 0 14px; font-size: 20px; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; }
+    .sec h3 { font-size: 15.5px; color: #1d4ed8; margin: 16px 0 6px; }
+    .sec p, .sec li { font-size: 14px; color: #334155; }
+    a { color: #2563eb; }
+  </style>
+</head>
+<body>
+<div class="doc-wrap">
+  <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">
+    <a class="btn" href="../index.html">← 返回平台首页</a>
+    <a class="btn btn-primary" href="../deck/index.html" target="_blank">打开汇报演示 PPT</a>
+  </div>
+  <div class="doc-hero">
+    <h1>辽阳产业数智协同平台 · 架构白皮书与公开证据备查</h1>
+    <p>版本 v2.0 ｜ 面向政府信息化评审、企业数字化负责人尽调与合作伙伴技术对接</p>
+  </div>
+
+  <div class="sec">
+    <h2>一、平台定位与设计原则</h2>
+    <p>本平台面向辽阳市制造业“智改数转”实际需求设计，服务三类核心对象：① 政府与园区产业治理部门（辽阳工信、辽阳高新区）；② 处于 L2 重点改造阶段的规上制造企业（装备制造、铝精深加工、精细化工等）；③ 小北河袜业等中小微特色产业集群。</p>
+    <p>设计遵循四条原则：<b>真实业务闭环优先于概念演示</b>（排产、报工、追溯、设备维保均由真实算法与状态机驱动）；<b>政策口径严格以官方原文为准</b>；<b>支持本地私有化与信创适配</b>；<b>AI 与数字孪生用通俗场景表达</b>，把底层复杂建模降维成厂长与领导能看懂、能操作的功能。</p>
+  </div>
+
+  <div class="sec">
+    <h2>二、四层技术架构</h2>
+    <h3>1. 物联接入与基础设施层（IaaS / Edge）</h3>
+    <p>兼容 OPC-UA、Modbus TCP/RTU、MQTT 等主流工业协议，通过边缘网关采集机床主轴转速、负载电流、轴承温度与振动信号；支持企业本地机房服务器、高新区本地算力节点或软硬一体“数智一体机”部署，适配国产服务器芯片与国产数据库。</p>
+    <h3>2. 数据与统一物模型层（数据底座）</h3>
+    <p>以“企业—订单—工单—工序—机台—物料批次—质检记录”统一对象模型为核心，实现业务数据一次录入全局共享；三维数字孪生空间坐标与设备物模型 ID 双向绑定，实现物理机台与三维模型状态同步。</p>
+    <h3>3. 业务应用与智能引擎层（SaaS / AI）</h3>
+    <ul>
+      <li><b>APS 排产引擎</b>：基于工序工艺路线（productsRoute）与设备能力矩阵（opCapability）真实计算设备可用时间槽与换型损耗，支持交期优先（EDD）、换型最小化与负载均衡三种策略。</li>
+      <li><b>MES 状态机</b>：订单按「待排产 → 生产中 → 质检中 → 已交付」流转，扫码报工同步生成质量追溯批次并过账库存。</li>
+      <li><b>批次谱系追溯引擎</b>：按成品序列号、原料炉批号或订单号建立多对多关联，支持正反穿透与风险同批圈定。</li>
+      <li><b>平行方案推演</b>：在隔离的沙盒计算空间中对基准方案（A）与干预方案（B）并行推演未来产出曲线，不污染当前正式业务台账。</li>
+    </ul>
+    <h3>4. 多端呈现层（Web / Mobile / H5）</h3>
+    <p>纯原生 HTML5 + CSS3 + 自绘 SVG 矢量图表与 Three.js 三维渲染，无需外部 CDN 即可完成离线部署；移动端通过媒体查询断点（1280px / 820px）自动切换侧滑抽屉菜单与底部五键导航栏。</p>
+  </div>
+
+  <div class="sec">
+    <h2>三、国家产业数字化战略与标准体系参考</h2>
+      <ul style="line-height:2;padding-left:20px">
+        <li><b>新型工业化与制造强国战略</b>：围绕制造业高端化、智能化、绿色化发展主线，推进数字技术与实体经济深度融合。</li>
+        <li><b>智能工厂梯度培育</b>：对标基础级、先进级、卓越级、领航级智能工厂培育方向，结合企业 L0–L4 成熟度开展差异化建设。</li>
+        <li><b>人工智能与制造业融合</b>：以场景为牵引推进工业大模型与智能体应用，坚持人机协同、安全可控、辅助决策与受控执行相结合。</li>
+      </ul>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin:14px 0 22px">
+        <thead><tr style="background:#f1f5f9;text-align:left"><th style="padding:9px;border-bottom:1px solid #e2e8f0">平台设计原则</th><th style="padding:9px;border-bottom:1px solid #e2e8f0">落地承诺</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:9px;border-bottom:1px solid #f1f5f9">模块化按需组合</td><td style="padding:9px;border-bottom:1px solid #f1f5f9">企业可根据自身 L0–L4 成熟度与预算分阶段选配 SaaS、孪生与 AI 模块，无需一次性整体替换</td></tr>
+          <tr><td style="padding:9px;border-bottom:1px solid #f1f5f9">保护既有 IT 资产</td><td style="padding:9px;border-bottom:1px solid #f1f5f9">通过标准 API 与工业协议网关对接既有 ERP/财务系统，灰度切换不影响连续生产</td></tr>
+          <tr><td style="padding:9px;border-bottom:1px solid #f1f5f9">数据安全自主可控</td><td style="padding:9px;border-bottom:1px solid #f1f5f9">支持企业本地机房、私有云或软硬一体数智一体机部署，核心工艺与经营数据不出域</td></tr>
+        </tbody>
+      </table>
+      <h2>四、数据脱敏与合规使用声明</h2>
+    <p>本系统对外展示版本严格遵循以下规范：所有页面文案、架构插画与汇报图表均为原创构建，不使用任何第三方受保护标识或内部未公开资料；不出现具体政府人员姓名；所有演示业务客户名称均为虚构示意名称。后续接入真实企业数据时，须在客户本地环境或经授权的内网环境中独立部署，不与公开演示库混用。</p>
+  </div>
+</div>
+</body>
+</html>
