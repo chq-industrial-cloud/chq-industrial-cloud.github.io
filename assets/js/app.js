@@ -1,29 +1,35 @@
 /* 平台主控制器：路由、分组侧栏、角色与主题切换、全局搜索、通知中心、三维生命周期管理 */
 (function () {
   const NAV = [
-    { label: '第一板块 · 企业级汇报演示', items: [
+    { label: '第一板块 · 汇报演示与联机实操', items: [
       { key: 'deck', title: '企业级动态汇报 PPT', icon: 'presentation', badge: '23P', render: () => IOTAI.viewDeck() },
       { key: 'tour', title: '业务场景联机演示', icon: 'factory', badge: '实操', render: () => window.DEMO_TOUR.viewTour() },
       { key: 'workbench', title: '统一运营工作台', icon: 'dashboard', render: () => GOV.viewWorkbench() },
       { key: 'twin', title: '三维数字孪生车间', icon: 'twin', badge: '3D', render: () => TWINV.viewTwin() }
     ] },
+    { label: '第二板块 · 云边部署与低代码', items: [
+      { key: 'lowcode', title: '低代码开发平台', icon: 'layers', badge: '搭建', render: () => EXTVIEWS.viewLowcode() },
+      { key: 'deploy', title: '本地化部署与云服务', icon: 'cpu', render: () => EXTVIEWS.viewDeploy() }
+    ] },
     { label: '产业治理与企业服务', items: [
       { key: 'industry', title: '产业大脑与梯度培育', icon: 'network', render: () => GOV.viewIndustry() },
       { key: 'policy', title: '数字化成熟度自评', icon: 'policy', render: () => GOV.viewPolicy() }
     ] },
-    { label: '企业核心数字化 SaaS', items: [
-      { key: 'orders', title: '订单与 BOM 管理', icon: 'order', render: () => BIZ.viewOrders() },
-      { key: 'schedule', title: 'APS 智能排产', icon: 'schedule', render: () => BIZ.viewSchedule() },
+    { label: '企业管理 SaaS 核心模块', items: [
+      { key: 'orders', title: 'ERP 订单与 BOM', icon: 'order', render: () => BIZ.viewOrders() },
+      { key: 'schedule', title: 'APS 高级智能排产', icon: 'schedule', render: () => BIZ.viewSchedule() },
       { key: 'mes', title: 'MES 生产执行', icon: 'factory', render: () => BIZ.viewMES() },
-      { key: 'quality', title: 'QMS 质量与追溯', icon: 'quality', render: () => BIZ.viewQuality() },
-      { key: 'warehouse', title: 'WMS 智能仓储', icon: 'warehouse', render: () => BIZ.viewWarehouse() }
+      { key: 'crm', title: 'CRM 客户关系管理', icon: 'users', badge: '新', render: () => EXTVIEWS.viewCRM() },
+      { key: 'warehouse', title: '进销存与供应链 SCM', icon: 'warehouse', render: () => EXTVIEWS.viewSCM() },
+      { key: 'quality', title: 'QMS 质检与追溯', icon: 'quality', render: () => BIZ.viewQuality() },
+      { key: 'oa', title: 'OA 协同审批', icon: 'policyDoc', badge: '新', render: () => EXTVIEWS.viewOA() }
     ] },
-    { label: '物联与人工智能', items: [
-      { key: 'iot', title: '设备物联与维保 APM', icon: 'machine', badgeFn: () => { const n = ENGINE.state.maintOrders.filter(w => w.status !== '已完成').length; return n ? String(n) : ''; } },
-      { key: 'ai', title: 'AI 智能体集市与问数', icon: 'ai', render: () => IOTAI.viewAI() }
+    { label: '设备巡检与人工智能', items: [
+      { key: 'iot', title: '设备管理与巡检系统', icon: 'machine', badgeFn: () => { const n = ENGINE.state.maintOrders.filter(w => w.status !== '已完成').length; return n ? String(n) : ''; } },
+      { key: 'ai', title: 'AI 智能体与大数据', icon: 'ai', render: () => IOTAI.viewAI() }
     ] },
-    { label: '技术架构与白皮书', items: [
-      { key: 'appendix', title: '平台架构与信创说明', icon: 'book', render: () => viewAppendixInline() }
+    { label: '政策对照与技术架构', items: [
+      { key: 'appendix', title: '政策产品对照与技术架构', icon: 'book', badge: '对照', render: () => viewAppendixInline() }
     ] }
   ];
 
@@ -219,6 +225,10 @@
       if (item.key === 'policy' && window.POLICY) {
         POLICY.calc();
       }
+      if (item.key === 'iot' && window.EXTVIEWS) {
+        const head = box.querySelector('.page-head');
+        if (head) head.insertAdjacentHTML('afterend', window.EXTVIEWS.patrolPanelHTML());
+      }
       if (item.key === 'twin') {
         const host = document.getElementById('twinCanvasHost');
         if (host && window.THREE) {
@@ -271,9 +281,10 @@
   function viewAppendixInline() {
     return `
       <div class="page-head">
-        <div><h1 class="page-title">平台总体架构白皮书与数据口径备查</h1><p class="page-desc">面向政府信息化评审、企业信息化负责人尽调的标准架构说明 · 所有技术承诺均可落地</p></div>
+        <div><h1 class="page-title">政策产品范围对照与平台总体架构</h1><p class="page-desc">政策支持的 13 类产品与鼓励方向逐项对应本平台真实模块，点击表内按钮即可直达现场演示</p></div>
         <div class="page-actions"><button class="btn" onclick="window.open('appendix/whitepaper.html', '_blank')">${Icon('external')} 新窗口阅读完整白皮书</button></div>
       </div>
+      ${window.EXTVIEWS ? window.EXTVIEWS.policyMatrixHTML() : ''}
       <div class="panel" style="margin-bottom:14px">
         <div class="panel-head"><div class="panel-title">「1 个底座 + 3 层客群 + N 个智能场景」分层技术架构</div></div>
         <div class="panel-body" style="display:flex;flex-direction:column;gap:10px">
