@@ -130,7 +130,7 @@
   /* ================= 1. 低代码开发平台 ================= */
   function viewLowcode() {
     injectStyle(); const s = load();
-    const tplName = (LC_TEMPLATES[s.lcTpl] || LC_TEMPLATES.patrol).name;
+    const tplName = s.lcCustomName || (LC_TEMPLATES[s.lcTpl] || LC_TEMPLATES.patrol).name;
     const typeNames = { text: '文本输入', select: '下拉选择', number: '数值', date: '日期' };
     const previewCtrl = (f, i) => {
       const id = `lc_f_${i}`;
@@ -145,16 +145,59 @@
 
     return `
       <div class="page-head">
-        <div><h1 class="page-title">低代码开发平台</h1><p class="page-desc">面向「轻量级数字化工具」品类 · 左侧改字段、右侧立即变系统 · 无需写代码即可搭建巡检、点检、审批等现场应用</p></div>
+        <div><h1 class="page-title">数据建模与低代码平台</h1><p class="page-desc">L0 数据底座快速建模 + 轻量级应用搭建 · 支持 Excel/CSV 台账直接导入生成表单与数据库 · 字段、审批流零代码配置</p></div>
         <div class="page-actions">
           ${Object.entries(LC_TEMPLATES).map(([k, t]) => `<button type="button" class="btn ${s.lcTpl === k ? 'btn-primary' : ''}" onclick="EXTVIEWS.lcLoadTpl('${k}')">${icon(t.icon)} ${t.name}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;border-left:4px solid #1d4ed8">
+        <div class="panel-head">
+          <div class="panel-title">L0 数据底座建模：导入现有 Excel / CSV 台账，一键生成数据表与录入系统</div>
+          <span class="status info">真实解析引擎</span>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+            <button type="button" class="btn btn-sm" onclick="EXTVIEWS.lcFillSampleExcel('equip')">📄 填入机加工车间设备台账示例</button>
+            <button type="button" class="btn btn-sm" onclick="EXTVIEWS.lcFillSampleExcel('chem')">📄 填入化工班组生产日报示例</button>
+            <label class="btn btn-sm btn-primary" style="cursor:pointer">📁 上传本地 .csv 文件<input type="file" accept=".csv,.txt" style="display:none" onchange="EXTVIEWS.lcImportFile(this)"></label>
+            <span class="text-muted" style="font-size:12px">或直接从 Excel 复制多行多列粘贴到下方文本框（支持 Tab 或英文逗号分隔）</span>
+          </div>
+          <textarea id="lcImportArea" class="input" rows="4" style="width:100%;font-family:var(--mono);font-size:12px;height:auto;white-space:pre;overflow-x:auto" placeholder="在此粘贴从 Excel 复制的表格（第一行为表头），或点击上方示例按钮载入…">${esc(s.lcImportDraft || '')}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px">
+            <input id="lcImportName" class="input" style="width:220px" placeholder="数据表名称，如：一号车间设备台账" value="${esc(s.lcImportName || '')}">
+            <button type="button" class="btn btn-primary" onclick="EXTVIEWS.lcImportTextarea()">⚡ 解析列类型并生成数据底座</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head">
+          <div class="panel-title">② 数据底座台账（实时累计 ${s.lcSubs.length} 条记录）</div>
+          <button type="button" class="btn btn-sm" onclick="EXTVIEWS.lcExportJson()">${icon('policyDoc')} 查看自动建模的数据结构 JSON</button>
+        </div>
+        <div class="panel-body flush table-wrap">
+          <table class="data" style="min-width:680px">
+            <thead><tr><th>记录编号 / 提交时间</th><th>来源应用</th><th>已采集字段数据（实时映射）</th><th>流程状态</th><th>操作</th></tr></thead>
+            <tbody>${s.lcSubs.map((r, idx) => {
+              const keys = Object.keys(r.vals).slice(0, 3).map(k => `<span class="pv-tag" style="background:var(--bg-subtle);color:var(--text-primary)">${esc(k)}：<b>${esc(r.vals[k])}</b></span>`).join('');
+              const stHtml = r.status === '已通过' ? '<span class="status ok">已通过归档</span>' : `<span class="status warn">待「${esc(r.flow[r.step] || '复核')}」审批</span>`;
+              return `<tr>
+                <td><div class="mono text-strong" style="font-size:12px">${esc(r.id)}</div><div class="text-muted" style="font-size:11px;margin-top:2px">${esc(r.time)}</div></td>
+                <td style="font-size:12.5px;font-weight:600">${esc(r.tpl)}</td>
+                <td>${keys}</td>
+                <td>${stHtml}</td>
+                <td>${r.status !== '已通过' ? `<button type="button" class="btn btn-sm btn-primary" onclick="EXTVIEWS.lcApprove(${idx})">审批通过本节点</button>` : '<span class="text-muted" style="font-size:12px">流程闭环完成</span>'}</td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table>
         </div>
       </div>
 
       <div class="pv-cols2">
         <div class="panel" style="margin-bottom:14px">
           <div class="panel-head">
-            <div class="panel-title">① 应用搭建画布（直接改字 / 增删字段）</div>
+            <div class="panel-title">③ 应用字段画布（低代码配置）</div>
             <span class="status info">零代码配置</span>
           </div>
           <div class="panel-body">
@@ -190,7 +233,7 @@
 
         <div class="panel" style="margin-bottom:14px">
           <div class="panel-head">
-            <div class="panel-title">② 实时运行预览（填单提交即入库）</div>
+            <div class="panel-title">④ 录入表单实时预览（提交即写入上方台账）</div>
             <span class="status ok">运行中</span>
           </div>
           <div class="panel-body" id="lcPreviewBox">
@@ -207,35 +250,71 @@
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">③ 低代码自动生成的数据台账（实时累计 ${s.lcSubs.length} 条）</div>
-          <button type="button" class="btn btn-sm" onclick="EXTVIEWS.lcExportJson()">${icon('policyDoc')} 查看自动建模的数据结构 JSON</button>
-        </div>
-        <div class="panel-body flush table-wrap">
-          <table class="data" style="min-width:680px">
-            <thead><tr><th>记录编号 / 提交时间</th><th>来源应用</th><th>已采集字段数据（实时映射）</th><th>流程状态</th><th>操作</th></tr></thead>
-            <tbody>${s.lcSubs.map((r, idx) => {
-              const keys = Object.keys(r.vals).slice(0, 3).map(k => `<span class="pv-tag" style="background:var(--bg-subtle);color:var(--text-primary)">${esc(k)}：<b>${esc(r.vals[k])}</b></span>`).join('');
-              const stHtml = r.status === '已通过' ? '<span class="status ok">已通过归档</span>' : `<span class="status warn">待「${esc(r.flow[r.step] || '复核')}」审批</span>`;
-              return `<tr>
-                <td><div class="mono text-strong" style="font-size:12px">${esc(r.id)}</div><div class="text-muted" style="font-size:11px;margin-top:2px">${esc(r.time)}</div></td>
-                <td style="font-size:12.5px;font-weight:600">${esc(r.tpl)}</td>
-                <td>${keys}</td>
-                <td>${stHtml}</td>
-                <td>${r.status !== '已通过' ? `<button type="button" class="btn btn-sm btn-primary" onclick="EXTVIEWS.lcApprove(${idx})">模拟审批通过本节点</button>` : '<span class="text-muted" style="font-size:12px">流程闭环完成</span>'}</td>
-              </tr>`;
-            }).join('')}</tbody>
-          </table>
-        </div>
-      </div>`;
+    `;
   }
   function lcLoadTpl(k) {
     const s = load(); const t = LC_TEMPLATES[k]; if (!t) return;
     s.lcTpl = k;
+    s.lcCustomName = '';
     s.lcFields = JSON.parse(JSON.stringify(t.fields));
     s.lcFlow = t.flow.slice();
     save(); App.render(); UI.toast(`已载入「${t.name}」低代码模板，可直接改字段并试运行`, 'ok');
+  }
+  function lcFillSampleExcel(kind) {
+    const samples = {
+      equip: '设备编号,设备名称,所属车间,额定功率kW,上次保养日期,运行状态,累计运行小时\nCNC-101,立式加工中心,精密一车间,15.5,2026-12-18,运行中,4820\nCNC-102,数控车床,精密一车间,11.0,2026-12-20,运行中,3960\nGRD-201,外圆磨床,精密二车间,7.5,2026-12-10,维修中,7210\nINS-301,三坐标测量机,质检中心,3.0,2026-12-25,运行中,1980\nASM-401,自动拧紧工位,总装车间,5.5,2026-12-19,运行中,3120',
+      chem: '生产日期,班组,反应釜位号,产品名称,批次号,产量kg,主控温度℃,操作工,检验结论\n2026-12-24,甲班,R-101A,精细化工中间体A,PC-261224-A1,1250,168.5,张工,合格\n2026-12-24,乙班,R-102B,精细化工中间体A,PC-261224-B1,1180,172.0,李工,待复检\n2026-12-25,甲班,R-101A,精细化工中间体B,PC-261225-A2,1340,155.2,王工,合格\n2026-12-25,乙班,R-201C,精细化工助剂C,PC-261225-C2,960,142.8,赵工,合格\n2026-12-26,甲班,R-101A,精细化工中间体A,PC-261226-A1,1295,169.0,刘工,合格'
+    };
+    const s = load();
+    s.lcImportDraft = samples[kind] || samples.equip;
+    s.lcImportName = kind === 'chem' ? '化工班组生产日报台账' : '一号车间设备台账';
+    save(); App.render();
+  }
+  function lcImportFile(input) {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      const s = load();
+      s.lcImportDraft = String(reader.result || '');
+      s.lcImportName = f.name.replace(/\.(csv|txt)$/i, '');
+      save(); App.render();
+      UI.toast('已读取文件「' + f.name + '」，点击「解析列类型并生成数据底座」完成导入', 'ok');
+    };
+    reader.readAsText(f, 'utf-8');
+  }
+  function lcImportTextarea() {
+    const area = document.getElementById('lcImportArea');
+    const nameInp = document.getElementById('lcImportName');
+    const text = area ? area.value : '';
+    const p = window.AGENT ? AGENT.parseDelimitedText(text) : { error: '解析引擎未加载' };
+    if (p.error || !p.headers.length) { UI.toast(p.error || '未解析到有效表头，请确认首行为字段名', 'warn'); return; }
+    const s = load();
+    const fields = p.headers.map(h => {
+      const t = p.types[h] || 'text';
+      let opts = '';
+      if (t === 'select') {
+        const uniq = [];
+        p.rows.forEach(r => { const v = (r[p.headers.indexOf(h)] || '').trim(); if (v && !uniq.includes(v)) uniq.push(v); });
+        opts = uniq.slice(0, 6).join(',');
+      }
+      return { label: h, type: t, opts: opts, req: false };
+    });
+    const nowStr = new Date().toLocaleString('zh-CN', { hour12: false });
+    const subs = p.rows.map((r, i) => {
+      const vals = {};
+      fields.forEach((f, j) => { vals[f.label] = (r[j] || '').trim() || '—'; });
+      return { id: 'IMP-' + String(i + 1).padStart(4, '0'), time: nowStr, tpl: nameInp && nameInp.value.trim() ? nameInp.value.trim() : 'Excel 导入表', vals: vals, status: '已通过', flow: [], step: 0 };
+    });
+    s.lcTpl = 'custom';
+    s.lcCustomName = nameInp && nameInp.value.trim() ? nameInp.value.trim() : 'Excel 导入数据表';
+    s.lcFields = fields;
+    s.lcFlow = [];
+    s.lcSubs = subs;
+    s.lcImportDraft = text;
+    s.lcImportName = s.lcCustomName;
+    save(); App.render();
+    UI.toast('解析成功：识别 ' + fields.length + ' 列字段（数值/日期/枚举/文本已自动分类），真实导入 ' + subs.length + ' 行数据！', 'ok');
   }
   function refreshPreviewOnly() {
     save();
@@ -741,8 +820,8 @@
     injectStyle();
     const rows = [
       ['云服务', '云服务 · 本地化部署模块', 'deploy', '切换「云服务 SaaS」查看云端多租户拓扑与订阅交付形态'],
-      ['轻量级数字化工具', '低代码开发平台', 'lowcode', '安全巡检单、点检表等轻量小应用即搭即用，不写代码'],
-      ['低代码开发平台', '低代码开发平台', 'lowcode', '现场改字段名、加下拉项、配审批流，右侧立即变系统并填单入库'],
+      ['轻量级数字化工具', '数据建模与低代码平台', 'lowcode', '导入 Excel 台账一键生成表单、数据台账与录入界面，不写代码'],
+      ['低代码开发平台', '数据建模与低代码平台', 'lowcode', '支持 CSV 上传与 Excel 粘贴建模；现场改字段、配审批流，提交即入库'],
       ['ERP（企业资源计划）', 'ERP 订单与 BOM + APS 排产', 'orders', '销售订单、BOM 物料清单、交期与库存/排产数据互通'],
       ['MES（制造执行）', 'MES 生产执行', 'mes', '工单派工、车间移动报工、良率与进度实时回写'],
       ['CRM（客户关系）', 'CRM 客户关系管理', 'crm', '客户线索录入、销售漏斗推进、合同额汇总与跟进留痕'],
@@ -753,7 +832,7 @@
       ['质检管理', 'QMS 质检与追溯', 'quality', '三坐标质检、不良评审、原材料到客户批次正反向追溯'],
       ['巡检系统', '移动巡检与点检闭环', 'iot', '巡检任务计划 → 移动端打卡填报 → 异常一键转维修工单'],
       ['数字化一体机', '本地化部署与数智一体机', 'deploy', '软硬一体预装整机展示，内嵌本地算力、现场插电即用'],
-      ['【鼓励】融合 AI 与大数据', 'AI 智能体与大数据分析', 'ai', '工业知识问数、预测性维护、工艺寻优与排产建议'],
+      ['【鼓励】融合 AI 与大数据', 'AI 智能体工坊与资产库', 'ai', '大模型 Function Calling 工具调用（百炼/DeepSeek BYOK）、Library 资产沉淀复用与 FDE/FDU 矩阵'],
       ['【鼓励】重要数据本地化', '本地化部署自检演示', 'deploy', '勾选工艺/客户敏感数据，实时演示数据不出厂与本地化推荐逻辑']
     ];
     return `
@@ -777,7 +856,7 @@
   }
 
   window.EXTVIEWS = {
-    viewLowcode, lcLoadTpl, lcRename, lcOpts, lcReq, lcAddField, lcDelField, lcAddFlow, lcDelFlow, lcSubmit, lcApprove, lcExportJson,
+    viewLowcode, lcLoadTpl, lcFillSampleExcel, lcImportFile, lcImportTextarea, lcRename, lcOpts, lcReq, lcAddField, lcDelField, lcAddFlow, lcDelFlow, lcSubmit, lcApprove, lcExportJson,
     viewDeploy, deploySet, deployToggle,
     viewCRM, crmNext, crmOpenNew, crmSaveLead, crmOpenLog, crmSaveLog,
     viewOA, oaAct, oaHistory, oaOpenNew, oaSaveNew,
