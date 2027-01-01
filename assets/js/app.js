@@ -2,14 +2,19 @@
 (function () {
   const NAV = [
     { label: '汇报演示与平台总览', items: [
-      { key: 'deck', title: '企业级汇报 PPT', icon: 'presentation', badge: '12P', render: () => IOTAI.viewDeck() },
+      { key: 'deck', title: '企业级汇报 PPT', icon: 'presentation', badge: '16P', render: () => IOTAI.viewDeck() },
       { key: 'tour', title: '业务场景联机演示', icon: 'factory', render: () => window.DEMO_TOUR.viewTour() },
       { key: 'workbench', title: '统一运营工作台', icon: 'dashboard', render: () => GOV.viewWorkbench() },
       { key: 'twin', title: '三维数字孪生车间', icon: 'twin', render: () => TWINV.viewTwin() }
     ] },
+    { label: '工业智能体实证沙盘（机理复现）', items: [
+      { key: 'bfagent', title: '高炉寻优与硬联锁', icon: 'factory', render: () => window.BFSANDBOX.viewSandbox() },
+      { key: 'portagent', title: '港口智能调度', icon: 'schedule', render: () => window.PCSANDBOX.viewPort() },
+      { key: 'mineralagent', title: '煤矿视觉与选煤', icon: 'machine', render: () => window.PCSANDBOX.viewMine() }
+    ] },
     { label: '数据底座 · 智能体 · 本地化', items: [
       { key: 'lowcode', title: '数据建模与低代码平台', icon: 'layers', render: () => EXTVIEWS.viewLowcode() },
-      { key: 'ai', title: 'AI 智能体工坊与资产库', icon: 'ai', badge: 'LLM', render: () => AGSTUDIO.viewStudio() },
+      { key: 'ai', title: 'AI 智能体工坊与资产库', icon: 'ai', render: () => AGSTUDIO.viewStudio() },
       { key: 'deploy', title: '本地化部署与云服务', icon: 'cpu', render: () => EXTVIEWS.viewDeploy() }
     ] },
     { label: '企业价值链 SaaS 应用', items: [
@@ -197,6 +202,8 @@
       if (item.key !== 'twin' && typeof TWIN !== 'undefined') {
         try { TWINV.stopSimulation(); TWIN.dispose(); } catch (e) {}
       }
+      if (item.key !== 'bfagent' && window.BFSANDBOX) { try { BFSANDBOX.dispose(); } catch (e) {} }
+      if (item.key !== 'portagent' && window.PCSANDBOX) { try { PCSANDBOX.disposePort(); } catch (e) {} }
       this.currentView = item.key;
       if (!fromHash) {
         const targetHash = '#/' + item.key;
@@ -222,6 +229,17 @@
       // 自评视图首次渲染后立即执行成熟度诊断
       if (item.key === 'policy' && window.POLICY) {
         POLICY.calc();
+      }
+      if (item.key !== 'bfagent' && window.BFSANDBOX) { try { BFSANDBOX.dispose(); } catch (e) {} }
+      if (item.key !== 'portagent' && window.PCSANDBOX) { try { PCSANDBOX.disposePort(); } catch (e) {} }
+      if (item.key === 'bfagent' && window.BFSANDBOX) {
+        try { BFSANDBOX.mount(); } catch (e) { console.error('bf mount err', e); }
+      }
+      if (item.key === 'portagent' && window.PCSANDBOX) {
+        try { PCSANDBOX.mountPort(); } catch (e) { console.error('port mount err', e); }
+      }
+      if (item.key === 'mineralagent' && window.PCSANDBOX) {
+        try { PCSANDBOX.afterRenderMine(); } catch (e) { console.error('mine mount err', e); }
       }
       if (item.key === 'iot' && window.EXTVIEWS) {
         const head = box.querySelector('.page-head');

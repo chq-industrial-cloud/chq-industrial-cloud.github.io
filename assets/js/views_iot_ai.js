@@ -416,7 +416,7 @@
   function viewDeck() {
     return `
       <div class="page-head">
-        <div><h1 class="page-title">企业级动态汇报 PPT · CHQ 工业数智方案</h1><p class="page-desc">CHQ 工业数智云 · 方案汇报简报（12 页）：政策能力映射 · 双路径建设逻辑 · 数据底座与大模型工具调用实录 · 资产复用机制 · 本地化部署与实施计划</p></div>
+        <div><h1 class="page-title">企业级动态汇报 PPT · CHQ 工业数智方案</h1><p class="page-desc">CHQ 工业数智云 · 方案汇报简报（16 页）：政策能力映射 · 双路径建设逻辑 · 数据底座与大模型工具调用实录 · 资产复用机制 · 本地化部署与实施计划</p></div>
         <div class="page-actions">
           <button class="btn" onclick="window.open('deck/index.html', '_blank')">${Icon('external')} 新窗口独立打开</button>
           <button class="btn btn-primary" onclick="var f=document.getElementById('deckFrame');try{if(f.contentWindow.Deck){f.contentWindow.Deck.goTo(0);}else{f.src='deck/index.html?embed=1&slide=1';}}catch(e){}">${Icon('refresh')} 重新加载演示</button>
@@ -424,7 +424,7 @@
       </div>
       <div class="panel deck-tip-panel" style="margin-bottom:14px"><div class="panel-body" style="padding:11px 14px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
         <span>操作提示：点击演示画面后，可用键盘 <b class="mono">← / →</b> 或 <b class="mono">空格</b> 翻页，按 <b class="mono">F</b> 键进入浏览器原生全屏演讲。</span>
-        <span>方案概要 12 页：政策范围与平台映射 → 双路径建设逻辑 → Excel 数据底座建模 → 大模型与工具调用实录 → 资产沉淀与 FDE/FDU 交付 → 本地化安全与实施计划</span>
+        <span>方案概要 16 页：政策范围与平台映射 → 双路径建设逻辑 → Excel 数据底座建模 → 大模型与工具调用实录 → 资产沉淀与 FDE/FDU 交付 → 本地化安全与实施计划</span>
       </div></div>
       <div class="deck-frame-wrap" style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#0b061d;height:calc(100vh - 230px);min-height:640px">
         <iframe id="deckFrame" src="deck/index.html?embed=1" style="width:100%;height:100%;border:0;display:block" title="政府汇报演示文稿"></iframe>

@@ -32,7 +32,7 @@
       <div class="rd-subbar">
         <span>双指可横滑切换页 · 大字护眼版</span>
         <span style="display:flex;gap:6px;align-items:center">
-          <button class="rd-strip-btn" id="btnStripMode" onclick="Deck.toggleStripMode()">连续阅读12页</button>
+          <button class="rd-strip-btn" id="btnStripMode" onclick="Deck.toggleStripMode()">连续阅读全部页</button>
           <span class="rd-page-pill" id="rdPagePill">01 / 12</span>
         </span>
       </div>
@@ -193,7 +193,7 @@
           box.innerHTML = window.DECK_SLIDES.map((s, i) => renderOneReader(s, i, true)).join('');
           setTimeout(() => { const el = document.getElementById('rdCard' + idx); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }, 30);
         } else {
-          btn.textContent = '连续阅读12页';
+          btn.textContent = '连续阅读' + window.DECK_SLIDES.length + '页';
           box.innerHTML = renderOneReader(window.DECK_SLIDES[idx], idx, false);
           window.scrollTo(0, 0);
         }

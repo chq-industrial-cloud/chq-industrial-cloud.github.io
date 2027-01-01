@@ -833,13 +833,16 @@
       ['巡检系统', '移动巡检与点检闭环', 'iot', '巡检任务计划 → 移动端打卡填报 → 异常一键转维修工单'],
       ['数字化一体机', '本地化部署与数智一体机', 'deploy', '软硬一体预装整机展示，内嵌本地算力、现场插电即用'],
       ['【鼓励】融合 AI 与大数据', 'AI 智能体工坊与资产库', 'ai', '大模型 Function Calling 工具调用（百炼/DeepSeek BYOK）、Library 资产沉淀复用与 FDE/FDU 矩阵'],
-      ['【鼓励】重要数据本地化', '本地化部署自检演示', 'deploy', '勾选工艺/客户敏感数据，实时演示数据不出厂与本地化推荐逻辑']
+      ['【鼓励】重要数据本地化', '本地化部署自检演示', 'deploy', '勾选工艺/客户敏感数据，实时演示数据不出厂与本地化推荐逻辑'],
+      ['【AI+】工业机理寻优与硬联锁', '高炉寻优与硬联锁沙盘', 'bfagent', '三维平行对照世界 + 57 次机理寻优省 4.88 元/t + 工长审批 + 6 条硬联锁拦截幻觉 + 老师傅规则复刻'],
+      ['【AI+】复杂约束智能调度', '港口泊位智能调度沙盘', 'portagent', '12 船 3 泊位局部搜索求解、7 级大风封港秒级重排、三维岸桥与船舶动态映射及年增收拆解'],
+      ['【AI+】机器视觉样本降本', '煤矿视觉与选煤沙盘', 'mineralagent', '高置信自动入池 + 低置信人工复核（减 85% 标注、准确率 >95%）与重介洗煤约束寻优']
     ];
     return `
       <div class="panel" style="margin-bottom:16px;border:2px solid rgba(37,99,235,.35)">
         <div class="panel-head" style="background:rgba(37,99,235,.06)">
           <div class="panel-title">政策「支持产品范围与鼓励方向」 ↔ 平台真实模块一对一映射表（点击右侧按钮直达实操）</div>
-          <span class="status ok">13 类产品 + 2 项鼓励全覆盖</span>
+          <span class="status ok">13 类产品 + 2 项鼓励 + 3 项 AI 工业实证全覆盖</span>
         </div>
         <div class="panel-body flush table-wrap">
           <table class="data" style="min-width:720px">
@@ -856,6 +859,7 @@
   }
 
   window.EXTVIEWS = {
+    policyMatrixHTML,
     viewLowcode, lcLoadTpl, lcFillSampleExcel, lcImportFile, lcImportTextarea, lcRename, lcOpts, lcReq, lcAddField, lcDelField, lcAddFlow, lcDelFlow, lcSubmit, lcApprove, lcExportJson,
     viewDeploy, deploySet, deployToggle,
     viewCRM, crmNext, crmOpenNew, crmSaveLead, crmOpenLog, crmSaveLog,
