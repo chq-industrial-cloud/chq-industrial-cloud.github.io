@@ -249,12 +249,13 @@
         if (stripMode) {
           btn.textContent = '返回单页阅读';
           box.innerHTML = window.DECK_SLIDES.map((s, i) => renderOneReader(s, i, true)).join('');
-          setTimeout(() => { const el = document.getElementById('rdCard' + idx); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }, 30);
           hydrateDeckImgs(box);
+          setTimeout(() => { const el = document.getElementById('rdCard' + idx); if (el) box.scrollTop = Math.max(0, el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 4); }, 30);
         } else {
           btn.textContent = '连续阅读' + window.DECK_SLIDES.length + '页';
           box.innerHTML = renderOneReader(window.DECK_SLIDES[idx], idx, false);
           hydrateDeckImgs(box);
+          box.scrollTop = 0;
           window.scrollTo(0, 0);
         }
       }
@@ -262,7 +263,7 @@
       function applyModeClasses() {
         document.body.classList.toggle('reader-mode', readerMode);
         document.body.classList.toggle('mobile-stage', !readerMode && window.innerWidth <= 820);
-        document.getElementById('readerWrap').style.display = readerMode ? 'block' : 'none';
+        document.getElementById('readerWrap').style.display = readerMode ? 'flex' : 'none';
       }
 
       function renderCurrent() {
@@ -312,7 +313,7 @@
         next() { if (idx < window.DECK_SLIDES.length - 1) { idx++; renderCurrent(); } },
         prev() { if (idx > 0) { idx--; renderCurrent(); } },
         goTo(i) { if (i >= 0 && i < window.DECK_SLIDES.length) { idx = i; try { sessionStorage.setItem('ly_deck_idx0', String(i)); if (window.parent && window.parent !== window) { window.parent.__chqDeckLastIdx = i; window.parent.postMessage({ type: 'ly_deck_page', idx: i }, '*'); } } catch (e) {} renderCurrent(); } },
-        setReaderMode(m) { readerMode = !!m; if (m) { try { document.exitFullscreen && document.exitFullscreen(); } catch(e){} } applyModeClasses(); renderCurrent(); fit(); },
+        setReaderMode(m) { readerMode = !!m; if (m) { try { const p = document.exitFullscreen && document.exitFullscreen(); if (p && p.catch) p.catch(()=>{}); } catch(e){} } applyModeClasses(); renderCurrent(); fit(); },
         toggleStripMode() { stripMode = !stripMode; renderReader(); },
         zoomStage(z) { stageZoom = z; fit(); },
         toggleSkin() { skin = skin === 'dark' ? 'light' : 'dark'; renderCurrent(); },
@@ -404,7 +405,7 @@
       document.addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
       document.addEventListener('touchend', e => {
         const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) Deck.next(); else Deck.prev(); }
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) Deck.next(); else Deck.prev(); }
       }, { passive: true });
 
       window.addEventListener('resize', () => { if (window.innerWidth > 900 && readerMode && !stripMode) readerMode = false; fit(); });

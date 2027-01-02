@@ -157,12 +157,13 @@ body.embed-mode #btnBackApp { display: none; }
 
 
 /* ================= 手机大字阅读模式（竖屏领导友好） ================= */
-body.reader-mode { background: #f1f5f9 !important; overflow: auto !important; user-select: text !important; height: auto !important; min-height: 100vh; }
+body.reader-mode { background: #f1f5f9 !important; overflow: hidden !important; user-select: text !important; height: 100vh !important; height: 100dvh !important; min-height: 0 !important; overscroll-behavior: none; }
 body.reader-mode #viewport, body.reader-mode #ctrlBar, body.reader-mode #progressTrack { display: none !important; }
 #readerWrap { display: none; }
-body.reader-mode #readerWrap { display: block; padding-bottom: 86px; }
+body.reader-mode #readerWrap { display: flex !important; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: 0; box-sizing: border-box; }
+body.reader-mode #readerContent { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 12px; }
 .rd-top {
-  position: sticky; top: 0; z-index: 40; background: linear-gradient(120deg, #0b1220 0%, #172554 60%, #1e3a8a 100%);
+  position: relative; flex-shrink: 0; z-index: 40; background: linear-gradient(120deg, #0b1220 0%, #172554 60%, #1e3a8a 100%);
   color: #fff; padding: 10px 14px; box-shadow: 0 2px 10px rgba(15,23,42,.22);
 }
 .rd-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -192,8 +193,8 @@ body.reader-mode #readerWrap { display: block; padding-bottom: 86px; }
 .rd-cover-hero .rd-lead { color: #cbd5e1; font-size: 15.5px; }
 
 .rd-bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: rgba(255,255,255,.97); backdrop-filter: blur(8px);
-  border-top: 1px solid #e2e8f0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; box-shadow: 0 -4px 16px rgba(15,23,42,.06);
+  position: relative; flex-shrink: 0; background: #ffffff;
+  border-top: 1px solid #d8e1ee; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; box-shadow: none;
 }
 .rd-nav-btn { flex: 1; height: 46px; border-radius: 11px; font-size: 16px; font-weight: 800; border: none; cursor: pointer; background: #e2e8f0; color: #0f172a; }
 .rd-nav-btn.primary { background: linear-gradient(120deg, #1d4ed8, #2563eb); color: #fff; }
