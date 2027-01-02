@@ -1,4 +1,4 @@
-/* CHQ 工业数智云 · 政企方案汇报（16 页 · 客观架构、平台运行实录与行业机理复现） */
+/* CHQ 工业数智云 · 政企方案汇报（18 页 · 客观架构、平台运行实录与行业机理复现） */
 window.DECK_SLIDES = [
   /* 01 封面 */
   {
@@ -384,11 +384,86 @@ window.DECK_SLIDES = [
     }
   },
 
-  /* 13 业务价值链 SaaS 与三维数字孪生 */
+  /* 13 企业—平台—人 共创与资产沉淀体系 */
+  {
+    title: "企业—平台—人：共创与资产沉淀体系",
+    render: function (skin) {
+      const dark = skin === "dark";
+      const pillars = [
+        ["人 · 协同团队与骨干成长", ["4 专精岗与客户业务骨干三方结对", "L1 会用 → L2 会配 → L3 会收编认证", "标准交付物在线可查可核"], "#1d4ed8"],
+        ["企业 · 本厂资产与经验沉淀", ["本厂 Library 黑盒封装与收编发布", "老师傅 IF-THEN 规则库现场可录入", "业务名词与口径词典本地持久化"], "#0d9488"],
+        ["平台 · 模板货架与复用引擎", ["预置智能体模板与机理沙盘货架", "一键复用生成新场景草稿并试跑", "与底层生产/质量/工单引擎数据互通"], "#7c3aed"]
+      ];
+      return `<div class="s-head"><div class="kicker">13 · 企业平台人协同体系 ASSET & TEAM ECOSYSTEM</div><h2>交付一套系统，留下一套会生长的本厂数字资产库</h2><p>人负责现场判断与协同，平台承载工具链与模板货架，企业沉淀自己的规则与资产；每次交付同步培养客户自主运营能力</p></div>
+      <div class="s-body" style="gap:10px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          ${pillars.map(([t, list, c]) => `<div class="card card-deep" style="padding:10px 14px;border-top:4px solid ${c}">
+            <div style="font-size:15px;font-weight:800;margin-bottom:5px;color:${dark ? '#7dd3fc' : c}">${t}</div>
+            ${list.map(x => `<div style="font-size:12px;line-height:1.55;opacity:.92">▸ ${x}</div>`).join('')}
+          </div>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:62% 36%;gap:2%;flex:1;min-height:0">
+          <div class="card card-deep" style="padding:6px;background:#ffffff;display:flex;align-items:center;justify-content:center;overflow:hidden">
+            <img src="assets/ppt_cocreate_space.png" style="max-width:100%;max-height:100%;object-fit:contain;display:block;border-radius:4px" alt="共创团队与资产中心团队空间运行界面">
+          </div>
+          <div class="card card-deep" style="padding:13px 15px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div style="font-size:15.5px;font-weight:800;margin-bottom:7px;color:${dark ? '#7dd3fc' : '#1d4ed8'}">每次项目交付固定留下「三个一」</div>
+              ${[
+                "一套本厂工艺规则库：老师傅经验转为可执行 IF-THEN 规则。",
+                "一套本厂资产库：共创模板经草稿试跑后收编发布全员复用。",
+                "一批认证骨干：客户人员按 L1–L3 标准考核晋级、能独立带教。"
+              ].map(x => `<div style="font-size:12px;line-height:1.5;margin-bottom:6px">✔ ${x}</div>`).join('')}
+              <div style="padding:7px 9px;border-radius:6px;background:${dark ? 'rgba(37,99,235,.25)' : '#eff6ff'};font-size:11.5px;line-height:1.5;color:${dark ? '#dbeafe' : '#1e3a8a'};font-weight:600">核心提示词黑盒封装保护 IP · 规则数据本地归属 · 硬联锁与人工审批兜底</div>
+            </div>
+            <a href="../index.html#/cocreate" target="_top" style="margin-top:8px;display:block;text-align:center;text-decoration:none;font-weight:700;font-size:13px;padding:8px 12px;border-radius:6px;background:#1d4ed8;color:#ffffff">打开共创团队与资产中心 →</a>
+          </div>
+        </div>
+      </div>`;
+    }
+  },
+
+  /* 14 一键复用闭环运行实录 */
+  {
+    title: "一键复用闭环运行实录",
+    render: function (skin) {
+      const dark = skin === "dark";
+      const kpis = [
+        ["4 → 5 项", "企业标准库已发布资产", "本厂共创收编 +1 项"],
+        ["12 → 14 次", "全库累计复用调用次数", "黑盒保护资产同步受控"],
+        ["32.6 → 38.5 h", "估算累计节省人工工时", "按实际复用公式自动核算"]
+      ];
+      return `<div class="s-head"><div class="kicker">14 · 跨场景复用运行实录 REUSE IN ACTION</div><h2>一键复用实录：成熟模板转化为新产线本厂标准资产</h2><p>以「壳体批次追溯模板」复用至「新产线炉批质量追溯与公差复核」为例，现场完成建草稿、业务数据试跑与收编发布</p></div>
+      <div class="s-body" style="gap:10px">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          ${[
+            ["1. 选源模板与目标场景", "从已发布标准库选源，指定新场景"],
+            ["2. 映射口径与审批边界", "带入批次谱系与质检复核权责"],
+            ["3. 草稿入库并黑盒试跑", "调工具真实检索质量追溯台账"],
+            ["4. 验证通过收编发布", "进入标准库全员可复用、工时入账"]
+          ].map(([t, d]) => `<div class="card card-blue" style="padding:8px 12px"><div style="font-size:13.5px;font-weight:800">${t}</div><div style="font-size:11.5px;opacity:.88;margin-top:2px">${d}</div></div>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:64% 34%;gap:2%;flex:1;min-height:0">
+          <div class="card card-deep" style="padding:6px;background:#ffffff;display:flex;align-items:center;justify-content:center;overflow:hidden">
+            <img src="assets/ppt_cocreate_reuse.png" style="max-width:100%;max-height:100%;object-fit:contain;display:block;border-radius:4px" alt="一键复用生成新场景资产草稿试跑与收编实录">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
+            <div style="display:grid;grid-template-columns:1fr;gap:6px">
+              ${kpis.map(([v, l, s]) => `<div class="card card-deep" style="padding:7px 12px"><div style="font-size:18px;font-weight:900;color:${dark ? '#38bdf8' : '#1d4ed8'}">${v} <span style="font-size:11.5px;font-weight:600;opacity:.85">${l}</span></div><div style="font-size:11px;opacity:.78">${s}</div></div>`).join('')}
+            </div>
+            <div class="p-matrix-box" style="padding:10px 12px;font-size:12px;line-height:1.65"><div>试跑当场检出：查 <b>261226</b> 命中 3 条，识别出 <b>HY45-261226-C019 超差 NG</b>（孔径 φ12.08mm 超上限 φ12.03mm），已挂待评审。</div></div>
+            <a href="../index.html#/cocreate" target="_top" style="display:block;text-align:center;text-decoration:none;font-weight:700;font-size:13px;padding:8px 12px;border-radius:6px;background:#1d4ed8;color:#ffffff">现场演示一键复用 →</a>
+          </div>
+        </div>
+      </div>`;
+    }
+  },
+
+  /* 15 业务价值链 SaaS 与三维数字孪生 */
   {
     title: "企业业务价值链 SaaS 与三维数字孪生联动",
     render: function (skin) {
-      return `<div class="s-head"><div class="kicker">13 · 业务系统矩阵 CORE APPLICATIONS</div><h2>覆盖研产供销服全链路的标准化 SaaS 与三维车间孪生</h2><p>标准模块开箱可用，支持按企业实际成熟度裁剪组合，并通过统一数据引擎保持跨模块状态一致</p></div>
+      return `<div class="s-head"><div class="kicker">15 · 业务系统矩阵 CORE APPLICATIONS</div><h2>覆盖研产供销服全链路的标准化 SaaS 与三维车间孪生</h2><p>标准模块开箱可用，支持按企业实际成熟度裁剪组合，并通过统一数据引擎保持跨模块状态一致</p></div>
       <div class="s-body" style="gap:12px">
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           ${["CRM 客户关系", "ERP 订单与 BOM", "SCM 进销存", "APS 智能排产", "MES 生产执行", "QMS 质检追溯", "设备管理与巡检", "OA 协同审批"].map(x => `<span class="tag-pill" style="font-size:13px;padding:6px 12px">${x}</span>`).join('')}
@@ -425,7 +500,7 @@ window.DECK_SLIDES = [
         ["本地私有化部署", "企业自有服务器 / 内网机房", "全部业务数据本地存储，支持物理断外网运行", "支持对接企业内网本地大模型服务（OpenAI 兼容协议）或受控专线调用外部模型", "适合工艺配方、客户订单等敏感数据较高的规上企业"],
         ["软硬一体数智一体机", "预装机架式/塔式整机现场交付", "内置本地存储与备份盘，开箱即接入内网", "集成数据采集网关与模型推理适配层，现场插电接入产线即可使用", "适合希望减少 IT 运维投入、快速落地的工厂"]
       ];
-      return `<div class="s-head"><div class="kicker">14 · 本地化与安全 DEPLOYMENT & SECURITY</div><h2>三种部署形态支持「重要数据优先本地化存储」</h2><p>在「本地化部署与云服务」模块中可切换拓扑图并勾选敏感数据类别，实时验证本地化部署推荐逻辑</p></div>
+      return `<div class="s-head"><div class="kicker">16 · 本地化与安全 DEPLOYMENT & SECURITY</div><h2>三种部署形态支持「重要数据优先本地化存储」</h2><p>在「本地化部署与云服务」模块中可切换拓扑图并勾选敏感数据类别，实时验证本地化部署推荐逻辑</p></div>
       <div class="s-body">
         <div class="grid g3" style="flex:1;gap:18px">
           ${cols.map(([t, loc, data, model, suit], i) => `<div class="card ${i === 1 ? 'card-blue' : 'card-deep'}" style="padding:20px 22px;display:flex;flex-direction:column;border-top:4px solid ${i === 1 ? '#38bdf8' : '#2563eb'}">
@@ -443,7 +518,7 @@ window.DECK_SLIDES = [
     }
   },
 
-  /* 11 分阶段实施计划与交付边界 */
+  /* 17 分阶段实施计划与交付边界 */
   {
     title: "分阶段实施计划与交付边界",
     render: function (skin) {
@@ -454,7 +529,7 @@ window.DECK_SLIDES = [
         ["阶段三：扩展集成与验收培训", "第 7–12 周", "按确认范围集成既有 ERP / 财务接口，扩展智能体场景，开展分岗位操作培训", "《接口对接文档》《测试报告》《验收单》", "UAT 用例通过并完成培训签到"],
         ["持续运营：知识资产沉淀", "长期运营", "将运行成熟的提示词、SOP 与数据模型收编入企业 Library 持续迭代复用", "《企业 Library 资产目录》", "按季度评估复用率与业务指标"]
       ];
-      return `<div class="s-head"><div class="kicker">15 · 实施路径 IMPLEMENTATION ROADMAP</div><h2>小切口验证、分阶段推进的工程实施计划</h2><p>先在单一业务闭环验证成效再扩展模块，避免一次性全栈铺开带来的实施与投资风险</p></div>
+      return `<div class="s-head"><div class="kicker">17 · 实施路径 IMPLEMENTATION ROADMAP</div><h2>小切口验证、分阶段推进的工程实施计划</h2><p>先在单一业务闭环验证成效再扩展模块，避免一次性全栈铺开带来的实施与投资风险</p></div>
       <div class="s-body" style="gap:12px">
         <div class="card card-deep" style="flex:1;padding:14px 20px;display:flex;flex-direction:column;justify-content:center">
           <table style="width:100%;border-collapse:collapse;font-size:14px">
@@ -477,13 +552,13 @@ window.DECK_SLIDES = [
     }
   },
 
-  /* 12 平台直达入口 */
+  /* 18 平台直达入口 */
   {
     title: "平台模块直达与方案交流",
     render: function (skin) {
       const dark = skin === "dark";
       const entries = [
-        ["数据建模与低代码平台", "导入 Excel/CSV 台账，生成数据底座与录入表单", "lowcode"],
+        ["共创团队与资产中心", "团队共创空间、本厂资产库与一键复用闭环演示", "cocreate"],
         ["AI 智能体工坊与资产库", "Function Calling 工具调用、Library 复用与 FDE/FDU", "ai"],
         ["本地化部署与云服务", "三种部署拓扑与重要数据本地化自检逻辑", "deploy"],
         ["高炉寻优与硬联锁", "三维平行世界寻优省 4.88 元/t、6 联锁防幻觉与老师傅规则库", "bfagent"],

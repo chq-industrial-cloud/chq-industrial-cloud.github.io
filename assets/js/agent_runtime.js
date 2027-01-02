@@ -145,8 +145,8 @@
         const kw = String(args.keyword || '').toLowerCase();
         const lots = (ENGINE.state.traceLots || []).filter(l => JSON.stringify(l).toLowerCase().includes(kw)).slice(0, 5);
         result = lots.length
-          ? { ok: true, count: lots.length, lots: lots.map(l => ({ batchNo: l.batchNo, product: l.product, customer: l.customer, orderId: l.orderId, machine: l.machineId || l.machine, supplier: l.supplier, items: l.items })) }
-          : { ok: true, count: 0, msg: '未找到匹配批次，建议换用关键字（如批次号后 6 位或“壳体”）', allBatchNos: (ENGINE.state.traceLots || []).map(l => l.batchNo).slice(0, 6) };
+          ? { ok: true, count: lots.length, lots: lots.map(l => ({ batchNo: l.serial, serial: l.serial, meltNo: l.meltNo, product: l.prod, steelGrade: l.steelGrade, result: l.result, ngReason: l.ngReason || '', hard: l.hard, rough: l.rough, customer: l.customer, orderId: l.orderId, machine: l.machine, supplier: l.supplier, qcTime: l.qcTime })) }
+          : { ok: true, count: 0, msg: '未找到匹配批次，建议换用关键字（如序列号片段 261226 或炉批号 LC-HT）', allBatchNos: (ENGINE.state.traceLots || []).map(l => l.serial).slice(0, 6) };
       } else if (name === 'create_maintenance_workorder') {
         const r = ENGINE.createMaintFromMachine(String(args.machine_id || '').trim());
         result = { ok: !!r.ok, msg: r.msg, order: r.order || undefined, openMaintCount: ENGINE.state.maintOrders.filter(w => w.status !== '已完成').length };
@@ -312,7 +312,7 @@
       return {
         mode: 'local', engineLabel: '本地确定性工作流（非 LLM 推理）', model: 'local-workflow', requestId: 'LOCAL-' + Date.now().toString(36).toUpperCase(),
         usage: null, durationMs: Math.round(performance.now() - tStart), rounds: 0,
-        text: '本地追溯检索完成（关键字：' + kw + '，命中 ' + tr.result.count + ' 条）：\n' + (tr.result.lots || []).map(l => '· 批次 ' + l.batchNo + '｜产品 ' + (l.product || '-') + '｜绑定机台 ' + JSON.stringify(l.machine) + '｜明细项数 ' + (l.items ? l.items.length : 0)).join('\n') + '\n\n提示：切换右侧模型 Key 后，大模型可对实测值与公差带做自然语言归因解读。'
+        text: '本地追溯检索完成（关键字：' + kw + '，命中 ' + tr.result.count + ' 条）：\n' + (tr.result.lots || []).map(l => '· 批次/序列 ' + l.batchNo + '｜产品 ' + (l.product || '-') + '（' + (l.steelGrade || '') + '）｜炉批 ' + l.meltNo + '｜机台 ' + l.machine + '｜质检 ' + l.result + '｜硬度 ' + (l.hard || '-') + '｜粗糙度 ' + (l.rough || '-') + (l.result === 'NG' && l.ngReason ? '\n  ⚠️ 超差异常：' + l.ngReason + '（已挂待评审）' : '')).join('\n') + '\n\n注：以上来自平台质量追溯台账实时检索；在智能体工坊配置模型 Key 后，大模型可进一步做批次归因解读。'
       };
     }
 

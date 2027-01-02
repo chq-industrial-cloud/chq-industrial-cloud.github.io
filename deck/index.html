@@ -40,7 +40,7 @@
     <div id="readerContent"></div>
     <div class="rd-bar">
       <button class="rd-nav-btn" id="rdPrevBtn" onclick="Deck.prev()">◀ 上一页</button>
-      <div class="rd-mid"><div class="num" id="rdMidNum">1/16</div><div class="tip">左右滑翻页</div></div>
+      <div class="rd-mid"><div class="num" id="rdMidNum">1/18</div><div class="tip">左右滑翻页</div></div>
       <button class="rd-nav-btn primary" id="rdNextBtn" onclick="Deck.next()">下一页 ▶</button>
     </div>
   </div>
@@ -226,6 +226,23 @@
 
       function escHtml(t) { return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
+      function hydrateDeckImgs(root) {
+        if (!root) return;
+        const imgs = root.querySelectorAll('img[src^="assets/"]');
+        if (!imgs.length) return;
+        let map = window.__deckImgMap;
+        if (!map) {
+          const el = document.getElementById('chqDeckImgMap');
+          map = {};
+          if (el) { try { map = JSON.parse(el.textContent); } catch (e) { map = {}; } }
+          window.__deckImgMap = map;
+        }
+        imgs.forEach(im => {
+          const k = im.getAttribute('src');
+          if (map[k]) im.setAttribute('src', map[k]);
+        });
+      }
+
       function renderReader() {
         const box = document.getElementById('readerContent');
         const btn = document.getElementById('btnStripMode');
@@ -233,9 +250,11 @@
           btn.textContent = '返回单页阅读';
           box.innerHTML = window.DECK_SLIDES.map((s, i) => renderOneReader(s, i, true)).join('');
           setTimeout(() => { const el = document.getElementById('rdCard' + idx); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }, 30);
+          hydrateDeckImgs(box);
         } else {
           btn.textContent = '连续阅读' + window.DECK_SLIDES.length + '页';
           box.innerHTML = renderOneReader(window.DECK_SLIDES[idx], idx, false);
+          hydrateDeckImgs(box);
           window.scrollTo(0, 0);
         }
       }
@@ -252,6 +271,7 @@
         const s = window.DECK_SLIDES[idx];
         const foot = idx === 0 || idx === window.DECK_SLIDES.length - 1 ? '' : `<div class="s-foot"><span>CHQ 工业数智云 · 政企方案汇报</span><span style="font-family:var(--mono)">${String(idx + 1).padStart(2, '0')} / ${window.DECK_SLIDES.length}</span></div>`;
         stage.innerHTML = `<section class="slide active" data-sidx="${idx}">${s.render(skin)}${foot}</section>`;
+        hydrateDeckImgs(stage);
         document.getElementById('pageCounter').textContent = `${String(idx + 1).padStart(2, '0')} / ${window.DECK_SLIDES.length}`;
         document.getElementById('progressFill').style.width = ((idx + 1) / window.DECK_SLIDES.length * 100) + '%';
         document.getElementById('btnSkin').textContent = skin === 'dark' ? '浅色皮肤' : '深靛皮肤';
@@ -285,6 +305,7 @@
             <div class="ov-cap">${String(i + 1).padStart(2, '0')} · ${s.title}</div>
           </div>`;
         }).join('');
+        hydrateDeckImgs(g);
       }
 
       window.Deck = {

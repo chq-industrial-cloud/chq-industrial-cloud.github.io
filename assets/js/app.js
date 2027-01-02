@@ -2,7 +2,7 @@
 (function () {
   const NAV = [
     { label: '汇报演示与平台总览', items: [
-      { key: 'deck', title: '企业级汇报 PPT', icon: 'presentation', badge: '16P', render: () => IOTAI.viewDeck() },
+      { key: 'deck', title: '企业级汇报 PPT', icon: 'presentation', badge: '18P', render: () => IOTAI.viewDeck() },
       { key: 'tour', title: '业务场景联机演示', icon: 'factory', render: () => window.DEMO_TOUR.viewTour() },
       { key: 'workbench', title: '统一运营工作台', icon: 'dashboard', render: () => GOV.viewWorkbench() },
       { key: 'twin', title: '三维数字孪生车间', icon: 'twin', render: () => TWINV.viewTwin() }
@@ -13,6 +13,7 @@
       { key: 'mineralagent', title: '煤矿视觉与选煤', icon: 'machine', render: () => window.PCSANDBOX.viewMine() }
     ] },
     { label: '数据底座 · 智能体 · 本地化', items: [
+      { key: 'cocreate', title: '共创团队与资产中心', icon: 'users', badge: '共创', render: () => window.COCREATE.viewCocreate() },
       { key: 'lowcode', title: '数据建模与低代码平台', icon: 'layers', render: () => EXTVIEWS.viewLowcode() },
       { key: 'ai', title: 'AI 智能体工坊与资产库', icon: 'ai', render: () => AGSTUDIO.viewStudio() },
       { key: 'deploy', title: '本地化部署与云服务', icon: 'cpu', render: () => EXTVIEWS.viewDeploy() }
