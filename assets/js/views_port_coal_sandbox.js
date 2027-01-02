@@ -95,10 +95,12 @@
     return grp;
   }
 
+  let pRecovering = false;
   function initPortThree() {
     const host = document.getElementById('port3dHost');
     if (!host || !window.THREE) return;
     disposePortThree();
+    Array.from(host.querySelectorAll('canvas')).forEach(c => c.remove());
     try {
       pRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -184,6 +186,21 @@
 
       const dom = pRenderer.domElement;
       dom.style.width = '100%'; dom.style.height = '100%'; dom.style.display = 'block'; dom.style.touchAction = 'none';
+      dom.addEventListener('webglcontextlost', (ev) => {
+        ev.preventDefault();
+        dom.style.display = 'none';
+        if (!pRecovering) {
+          pRecovering = true;
+          const badge = document.getElementById('port3dBadge');
+          if (badge) badge.textContent = '三维画面正在自适应恢复…';
+          setTimeout(() => {
+            pRecovering = false;
+            if (App.currentView === 'portagent' && document.getElementById('port3dHost')) {
+              try { initPortThree(); } catch (e) {}
+            }
+          }, 350);
+        }
+      }, false);
       dom.addEventListener('pointerdown', e => { pDrag = true; pLastX = e.clientX; pLastY = e.clientY; dom.setPointerCapture(e.pointerId); });
       dom.addEventListener('pointermove', e => {
         if (!pDrag) return;
@@ -269,7 +286,12 @@
 
   function disposePortThree() {
     if (pRaf) { cancelAnimationFrame(pRaf); pRaf = null; }
-    if (pRenderer) { try { pRenderer.dispose(); pRenderer.forceContextLoss && pRenderer.forceContextLoss(); } catch (e) {} pRenderer = null; }
+    if (pRenderer) {
+      const oldDom = pRenderer.domElement;
+      try { pRenderer.dispose(); pRenderer.forceContextLoss && pRenderer.forceContextLoss(); } catch (e) {}
+      pRenderer = null;
+      if (oldDom && oldDom.parentNode) { try { oldDom.parentNode.removeChild(oldDom); } catch (e) {} }
+    }
     pScene = null; pCam = null;
   }
 

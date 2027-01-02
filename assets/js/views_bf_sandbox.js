@@ -79,6 +79,10 @@
 
   // 推进高炉炉缸热惯性仿真（每次推进 5 分钟模拟时间，tau=34 分钟）
   function stepSim(minutesStep) {
+    if (!liveA || !liveB) {
+      liveA = { tHM: INDSIM.bfSteady(baseWorldParams).tHM, si: INDSIM.bfSteady(baseWorldParams).si, cokeRate: INDSIM.bfSteady(baseWorldParams).cokeRate, etaCO: INDSIM.bfSteady(baseWorldParams).etaCO, coalRate: INDSIM.bfSteady(baseWorldParams).coalRate, topTemp: INDSIM.bfSteady(baseWorldParams).topTemp, oxygen: baseWorldParams.oxygen, params: Object.assign({}, baseWorldParams) };
+      liveB = Object.assign({}, liveA, { params: Object.assign({}, worldParams) });
+    }
     const dt = 5;
     const n = Math.round(minutesStep / dt);
     const sa = INDSIM.bfSteady(baseWorldParams), sbTarget = INDSIM.bfSteady(worldParams);
@@ -318,6 +322,7 @@
 
       const dom = renderer.domElement;
       dom.style.width = '100%'; dom.style.height = '100%'; dom.style.display = 'block'; dom.style.touchAction = 'none';
+      dom.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); dom.style.display = 'none'; }, false);
       dom.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; dom.setPointerCapture(e.pointerId); });
       dom.addEventListener('pointermove', e => {
         if (!dragging) return;
@@ -372,7 +377,12 @@
 
   function disposeTwin() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    if (renderer) { try { renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); } catch (e) {} renderer = null; }
+    if (renderer) {
+      const oldDom = renderer.domElement;
+      try { renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); } catch (e) {}
+      renderer = null;
+      if (oldDom && oldDom.parentNode) { try { oldDom.parentNode.removeChild(oldDom); } catch (e) {} }
+    }
     sceneA = null; sceneB = null; world3dA = null; world3dB = null;
   }
   function stopSimTimer() { if (simTimer) { clearInterval(simTimer); simTimer = null; } }
@@ -411,7 +421,7 @@
     .bfs-btn.red{background:#dc2626;color:#fff;border-color:#dc2626}
     .bfs-btn.sm{padding:5px 9px;font-size:12px}
     @media(max-width:1100px){.bfs-g8,.bfs-g2{grid-template-columns:1fr}.bfs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bfs-twin-wrap{height:330px}}
-    @media(max-width:640px){.bfs-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bfs-twin-wrap{height:280px}.bfs-twin-tag{font-size:10px;padding:4px 6px}.bfs-twin-tag.right{left:calc(50% + 4px)}}
+    @media(max-width:640px){.bfs-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bfs-twin-wrap{height:280px}.bfs-twin-tag{font-size:10.5px;padding:4px 7px;white-space:nowrap}.bfs-twin-tag.left{left:6px}.bfs-twin-tag.right{left:auto;right:6px}.bfs-tag-sub{display:none}.bfs-tbl{min-width:520px}.bfs-tbl-rules{min-width:600px}}
   </style>`;
 
   function kpiHTML(label, val, unit, foot, color) {
@@ -667,7 +677,7 @@
       <div class="panel">
         <div class="panel-head"><div class="panel-title">老师傅经验规则库（${builtinRules.length} 条）</div><span class="panel-sub">自定义规则保存在本机浏览器</span></div>
         <div class="panel-body flush">
-          <div style="overflow-x:auto"><table class="bfs-tbl">
+          <div style="overflow-x:auto"><table class="bfs-tbl bfs-tbl-rules">
             <thead><tr><th>规则</th><th>触发条件（IF）</th><th>建议动作（THEN）</th><th>来源 / 状态</th><th>操作</th></tr></thead>
             <tbody>
               ${builtinRules.map(r => `<tr style="${!r.enabled ? 'opacity:.5' : ''}">
@@ -823,8 +833,8 @@
       </div>
       <div class="panel-body" style="padding:10px">
         <div class="bfs-twin-wrap" id="bfTwinHost">
-          <div class="bfs-twin-tag left">世界 A · 基准工况（老师傅原参数持续运行）</div>
-          <div class="bfs-twin-tag right">世界 B · 干预工况（寻优+审批后炉况）</div>
+          <div class="bfs-twin-tag left">世界 A · 基准工况<span class="bfs-tag-sub">（老师傅原参数持续运行）</span></div>
+          <div class="bfs-twin-tag right">世界 B · 干预工况<span class="bfs-tag-sub">（寻优+审批后炉况）</span></div>
           <div class="bfs-divider"></div>
         </div>
         <div id="bfPartInfo" style="margin-top:8px;padding:8px 10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:5px;font-size:12px;color:var(--text-secondary)">点击上方任一高炉模型的炉顶料罐、热风炉、炉身、热风围管或铁水罐，可读取该部位对应物理模型实时读数。炉顶至炉缸采用串罐布料—软熔带—炉缸铁水三层剖面结构。</div>

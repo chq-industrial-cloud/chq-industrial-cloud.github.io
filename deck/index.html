@@ -30,7 +30,7 @@
         <button class="rd-mode-btn gold" onclick="Deck.setReaderMode(false)">原版大图 ▶</button>
       </div>
       <div class="rd-subbar">
-        <span>双指可横滑切换页 · 大字护眼版</span>
+        <span>左右滑动或点按钮翻页 · 大字护眼版</span>
         <span style="display:flex;gap:6px;align-items:center">
           <button class="rd-strip-btn" id="btnStripMode" onclick="Deck.toggleStripMode()">连续阅读全部页</button>
           <span class="rd-page-pill" id="rdPagePill">01 / 12</span>
@@ -40,7 +40,7 @@
     <div id="readerContent"></div>
     <div class="rd-bar">
       <button class="rd-nav-btn" id="rdPrevBtn" onclick="Deck.prev()">◀ 上一页</button>
-      <div class="rd-mid"><div class="num" id="rdMidNum">1/12</div><div class="tip">点底栏看三维</div></div>
+      <div class="rd-mid"><div class="num" id="rdMidNum">1/16</div><div class="tip">左右滑翻页</div></div>
       <button class="rd-nav-btn primary" id="rdNextBtn" onclick="Deck.next()">下一页 ▶</button>
     </div>
   </div>
@@ -159,8 +159,37 @@
         // 4) 本页小结横条
         const bar = root.querySelector('.base-bar, .strat-bar');
         const summary = bar ? cleanText(bar.textContent).replace(/\s*·\s*/g, ' ｜ ') : '';
-        const hasShot = !!root.querySelector('img');
-        return { kicker, h2, lead, blocks: blocks.filter(b => b.title || b.lines.length).slice(0, 8), summary, hasShot };
+        // 提取实景图（优先带 alt 的运行截图，最多 2 张）
+        const rawImgs = Array.from(root.querySelectorAll('img'));
+        const pickImgs = rawImgs.filter(im => (im.getAttribute('alt') || '').length >= 2)
+          .concat(rawImgs.filter(im => (im.getAttribute('alt') || '').length < 2))
+          .filter((im, idx, arr) => im.getAttribute('src') && arr.indexOf(im) === idx);
+        const shots = [];
+        pickImgs.forEach(im => {
+          const src = im.getAttribute('src');
+          if (!src || src.startsWith('data:image/svg')) return;
+          if (shots.some(s => s.src === src)) return;
+          shots.push({ src, alt: im.getAttribute('alt') || '系统运行实景面板' });
+        });
+        const shotsLimited = shots.slice(0, 2);
+
+        // 提取直达业务系统链接（如 ../index.html#/bfagent）
+        let route = '', linkText = '';
+        const links = Array.from(root.querySelectorAll('a[href*="#/"], a[onclick*=".go("]'));
+        for (const a of links) {
+          const rawAttr = (a.getAttribute('href') || '') + ' ' + (a.getAttribute('onclick') || '');
+          const m = rawAttr.match(/index\.html#\/([a-z0-9_-]+)/i) || rawAttr.match(/\.go\('([a-z0-9_-]+)'\)/i);
+          if (m && m[1]) { route = m[1]; linkText = cleanText(a.textContent); break; }
+        }
+
+        // 提取底部核算口径说明（折叠展示）
+        let formula = '';
+        root.querySelectorAll('.s-body span, .s-body div, .foot span').forEach(el => {
+          const t = cleanText(el.textContent);
+          if (!formula && (t.includes('核算公式') || t.includes('测算口径')) && t.length >= 30 && t.length <= 420 && !el.querySelector('div')) formula = t;
+        });
+
+        return { kicker, h2, lead, blocks: blocks.filter(b => b.title || b.lines.length).slice(0, 6), summary, shots: shotsLimited, route, linkText, formula };
       }
 
       function renderOneReader(s, i, showHeaderAnchor) {
@@ -170,15 +199,27 @@
           const lns = b.lines.map(l => `<div class="rd-block-line ${/意义|结论|核心|建议|第一步|价值|零现金|目标/.test(l) ? 'rd-highlight' : ''}">${escHtml(l)}</div>`).join('');
           return `<div class="rd-block">${b.title ? `<div class="rd-block-title">${escHtml(b.title)}</div>` : ''}${lns}</div>`;
         }).join('');
-        const shotTip = info.hasShot ? `<div class="rd-shot-tip">📊 本页配有平台实景/三维截图，大字版聚焦文字结论。想看原版高清大图：<button class="rd-shot-btn" onclick="Deck.setReaderMode(false)">查看本页原版大图 ▶</button></div>` : '';
+        let shotsHtml = '';
+        if (info.shots && info.shots.length) {
+          shotsHtml = `<div class="rd-shots">
+            <div class="rd-shots-cap">📷 本页系统实景运行画面（点图片放大看细节，再点还原）</div>
+            ${info.shots.map(sh => `<figure class="rd-shot-fig"><img class="rd-shot-img" src="${escHtml(sh.src)}" alt="${escHtml(sh.alt)}" loading="lazy" onclick="Deck.viewImg(this.src, this.alt)"><figcaption class="rd-shot-cap2">${escHtml(sh.alt)}</figcaption></figure>`).join('')}
+          </div>`;
+        }
+        const goBtn = info.route
+          ? `<button class="rd-go-btn" onclick="Deck.goModule('${escHtml(info.route)}')">▶ ${escHtml(info.linkText || '进入真系统现场实操')}（点这里直接操作）</button>`
+          : '';
+        const formulaHtml = info.formula ? `<details class="rd-formula"><summary>核算公式与公开引用口径说明 ▾</summary><div class="rd-formula-body">${escHtml(info.formula)}</div></details>` : '';
         return `<div class="rd-page-card" id="rdCard${i}">
           <div class="rd-head ${isCover ? 'rd-cover-hero' : ''}">
             ${info.kicker ? `<div class="rd-kicker" ${isCover ? 'style="background:rgba(56,189,248,.25);color:#7dd3fc"' : ''}>${escHtml(info.kicker)}</div>` : ''}
             <div class="rd-h2">${escHtml(info.h2 || s.title)}</div>
             ${info.lead && info.lead !== info.h2 ? `<div class="rd-lead">${escHtml(info.lead)}</div>` : ''}
           </div>
-          <div class="rd-body">${blocksHtml || '<div class="rd-block-line">本页以视觉架构展示为主，请点击右上角「原版大图」查看。</div>'}</div>
-          ${shotTip}
+          <div class="rd-body">${blocksHtml || '<div class="rd-block-line">本页以系统实景图为主，请直接查看下方高清运行画面。</div>'}</div>
+          ${shotsHtml}
+          ${goBtn}
+          ${formulaHtml}
           ${info.summary ? `<div class="rd-summary">💡 ${escHtml(info.summary)}</div>` : ''}
         </div>`;
       }
@@ -272,6 +313,70 @@
         else if (e.key.toLowerCase() === 'g') Deck.toggleOverview();
         else if (e.key === 'Escape' && document.getElementById('overview').classList.contains('open')) Deck.toggleOverview();
       });
+
+      window.Deck.viewImg = function (src, alt) {
+        if (!src) return;
+        let mask = document.getElementById('rdImgViewer');
+        if (mask) mask.remove();
+        mask = document.createElement('div');
+        mask.id = 'rdImgViewer';
+        mask.className = 'rd-img-viewer';
+        const bar = document.createElement('div');
+        bar.className = 'rd-img-viewer-bar';
+        const title = document.createElement('span');
+        title.className = 'rd-img-viewer-title';
+        title.textContent = alt || '图片预览';
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px'; actions.style.flexShrink = '0';
+        const btnZoom = document.createElement('button');
+        btnZoom.type = 'button'; btnZoom.textContent = '放大看细节';
+        const btnClose = document.createElement('button');
+        btnClose.type = 'button'; btnClose.textContent = '✕ 关闭'; btnClose.className = 'gold';
+        actions.appendChild(btnZoom); actions.appendChild(btnClose);
+        bar.appendChild(title); bar.appendChild(actions);
+        const stage = document.createElement('div');
+        stage.className = 'rd-img-viewer-stage';
+        const im = document.createElement('img');
+        im.src = src; im.alt = alt || '';
+        im.className = 'fit';
+        stage.appendChild(im);
+        mask.appendChild(bar); mask.appendChild(stage);
+        const tip = document.createElement('div');
+        tip.className = 'rd-img-viewer-tip';
+        tip.textContent = '提示：点「放大看细节」后可左右上下拖动看小字；横置手机更震撼';
+        mask.appendChild(tip);
+        document.body.appendChild(mask);
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        let zoomed = false;
+        const toggleZoom = () => {
+          zoomed = !zoomed;
+          im.className = zoomed ? 'orig' : 'fit';
+          btnZoom.textContent = zoomed ? '适应屏幕' : '放大看细节';
+          if (!zoomed) { stage.scrollLeft = 0; stage.scrollTop = 0; } else { stage.scrollLeft = Math.max(0, (im.clientWidth - stage.clientWidth) / 2); stage.scrollTop = Math.max(0, (im.clientHeight - stage.clientHeight) / 4); }
+        };
+        btnZoom.onclick = toggleZoom;
+        im.onclick = toggleZoom;
+        const close = () => { mask.remove(); document.body.style.overflow = prevOverflow; };
+        btnClose.onclick = close;
+        mask.addEventListener('click', (e) => { if (e.target === mask || e.target === stage) close(); });
+      };
+
+      window.Deck.goModule = function (key) {
+        if (!key) return;
+        try {
+          if (window.parent && window.parent !== window && window.parent.App && typeof window.parent.App.go === 'function') {
+            window.parent.App.go(key);
+            return;
+          }
+        } catch (e) {}
+        try {
+          if (window.opener && window.opener.App && typeof window.opener.App.go === 'function') {
+            window.opener.focus(); window.opener.App.go(key); return;
+          }
+        } catch (e) {}
+        window.location.href = '../index.html#/' + key;
+      };
 
       // 触屏左右滑动翻页
       let tx0 = 0, ty0 = 0;

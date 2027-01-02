@@ -199,6 +199,7 @@
 
     go(key, fromHash) {
       const item = flatItems.find(x => x.key === key) || flatItems[0];
+      try { const tw = document.querySelector('.toast-wrap'); if (tw) tw.innerHTML = ''; } catch (e) {}
       if (item.key !== 'twin' && typeof TWIN !== 'undefined') {
         try { TWINV.stopSimulation(); TWIN.dispose(); } catch (e) {}
       }

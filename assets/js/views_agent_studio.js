@@ -113,7 +113,7 @@
     const ag = AGENT.AGENTS.find(a => a.id === curAgentId) || AGENT.AGENTS[0];
     const snap = AGENT.snapshotData();
     return `
-      <div style="display:grid;grid-template-columns:250px minmax(0,1fr) 280px;gap:14px;align-items:start">
+      <div class="ag-studio-grid" style="display:grid;grid-template-columns:250px minmax(0,1fr) 280px;gap:14px;align-items:start">
         <!-- 左：智能体角色与推荐指令 -->
         <div style="display:flex;flex-direction:column;gap:10px">
           ${AGENT.AGENTS.map(a => `
@@ -134,7 +134,7 @@
         </div>
 
         <!-- 中：对话与工具执行流 -->
-        <div class="card" style="padding:16px;display:flex;flex-direction:column;min-height:560px">
+        <div class="card ag-center-card" style="padding:16px;display:flex;flex-direction:column;min-height:560px">
           <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:8px">
             <div><b id="agCurAgentTitle" style="font-size:14.5px;color:${ag.color}">${esc(ag.name)}</b> <span style="font-size:12px;color:var(--text-muted);margin-left:6px">System Prompt 已加载</span></div>
             <button class="btn btn-sm" onclick="AGSTUDIO.clearRunLog()">清空执行记录</button>
@@ -377,7 +377,7 @@
     const coreCount = pub.filter(a => a.visibility === 'core_protected').length;
 
     return `
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px">
+      <div class="ag-lib-kpis" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px">
         <div class="card" style="padding:14px"><div style="font-size:12.5px;color:var(--text-muted)">企业已发布标准资产</div><div style="font-size:28px;font-weight:800;margin:6px 0">${pub.length}</div><div style="font-size:11.5px;color:var(--text-secondary)">核心封装保护 ${coreCount} 项 · 共享模板 ${pub.length - coreCount} 项</div></div>
         <div class="card" style="padding:14px"><div style="font-size:12.5px;color:var(--text-muted)">私有草稿待收编</div><div style="font-size:28px;font-weight:800;margin:6px 0">${drafts.length}</div><div style="font-size:11.5px;color:var(--text-secondary)">个人/项目经验经收编转为组织资产</div></div>
         <div class="card" style="padding:14px"><div style="font-size:12.5px;color:var(--text-muted)">累计复用调用次数</div><div style="font-size:28px;font-weight:800;margin:6px 0;color:#1d4ed8">${totalUses}</div><div style="font-size:11.5px;color:var(--text-secondary)">每次点击「调用资产」真实累加并运行</div></div>
@@ -389,7 +389,7 @@
         <button class="btn btn-sm btn-primary" onclick="AGSTUDIO.switchTab('agent')">+ 去智能体页运行并沉淀新资产</button>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+      <div class="ag-lib-cards" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
         ${assets.map(a => {
           const isDraft = a.status !== 'published';
           const visBadge = isDraft
@@ -503,7 +503,7 @@
           <b style="font-size:15px">${esc(role.name)} × ${esc(stg.name)}</b>
           <span class="badge">主责：${esc(role.en)}</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <div class="ag-matrix-detail" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
           <div style="background:var(--bg-subtle);padding:12px;border-radius:8px">
             <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:6px">👤 碳基（工程师）核心职责</div>
             <div style="font-size:12.5px;line-height:1.65;color:var(--text-primary)">${esc(sel[0])}</div>

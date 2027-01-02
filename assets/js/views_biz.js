@@ -195,7 +195,7 @@
         </div>
       </div>
 
-      <div class="grid" style="grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;margin-bottom:16px">
+      <div class="grid kanban-grid" style="grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;margin-bottom:16px">
         ${cols.map(c => `<div class="panel" style="background:var(--bg-subtle)">
           <div class="panel-head"><div class="panel-title">${c.title}</div><span class="mono text-muted">${c.list.length}</span></div>
           <div style="padding:10px;display:flex;flex-direction:column;gap:10px;min-height:280px">
